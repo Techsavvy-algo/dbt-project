@@ -1,0 +1,257 @@
+USE ROLE PC_DBT_ROLE;
+USE DATABASE MYDB;
+
+USE SCHEMA MYDB.MYSCHEMA;
+
+
+USE ROLE SECURITYADMIN;
+//NOW HERE WE WILL GIVE THE ACCESS
+
+GRANT CREATE TABLE
+ON SCHEMA MYDB.MYSCHEMA
+TO ROLE PC_DBT_ROLE;
+
+// WE WILL SIMPLY VERIFY THE GIVEN GRANTS 
+
+SHOW GRANTS TO ROLE PC_DBT_ROLE;
+
+// NOW WE WILL VERFIY THAT WHETHER THE MODEL IS RUNNNING WELL OIR NOT. sO LETS TAKE ALOOK AT IT. 
+
+
+SELECT * FROM MYDB.MYSCHEMA.my_first_dbt_model;
+
+// while running second model using the ref() we faced some issue srteagrding the priviliges, So here we will teh access on the views creation.
+
+
+grant create view
+on schema mydb.myschema
+to role pc_dbt_role;
+// here we have granted the persmiison to teh sceond model which is usig ref( ) to liek view tha table ad per teir need and requirements. 
+
+
+// now here we will verify the rsult staht we have made the changes over her 
+
+SELECT * FROM MYDB.MYSCHEMA.my_second_dbt_model;
+// so here what we have seen in the first model ----- we have two rows ---1 and null. Howvere, in the second model we ahve only one row and we have used the ref() in irder to check the model dependencies. 
+
+select * from MYDB.MYSCHEMA.my_first_dbt_model;
+
+
+// now from here we will start learning how the source() works in the dbt and all its realted entities. 
+
+SHOW DATABASES;
+
+
+// WE WILL FIKRST VERIFY OUR EXITING TABLE BEFORE WORKING WOTH THE SOURCE().SELECT
+
+SELECT * FROM MYDB.MYSCHEMA.EMPLOYEE LIMIT 10;
+
+
+
+
+SHOW SCHEMAS IN DATABASE MYDB;
+
+SHOW TABLES IN SCHEMA MYDB.MYSCHEMA;
+
+
+// NOW WE WILL VERIFY THE TAB;LE THAT WE HAVE CREATED . sO TEH CODE FOR THAT WILL BE WRITTEN AS :
+
+
+SELECT * 
+FROM MYDB.MYSCHEMA.stg_employee
+LIMIT 10;
+
+//so here we have seen that it is absolutely working well and there is no issue sin this . so till now we have seen h0w the models ref()  and soyrce () actcually works out. So u[pto this moment we have seen that. Now the thing that we have to see is the other thig s and they are a s: 
+
+
+
+SELECT * 
+FROM MYDB.MYSCHEMA.EMPLOYEE;
+
+
+// NOW WE WILL CHECK WHETHER THE VIEW IS WORKING OR NOT AS WE HAVE CONVERTD THE MODEL TO THE VIEW SO WE WILL SEE HOW THE RESULST SRAE WORKING IN THIS
+
+SELECT * 
+FROM MYDB.MYSCHEMA.stg_employee 
+LIMIT 10;
+
+// here we will chcek whether we do have the department id column in teh employee table that we do have and after that we also have to check whether we have the departmnet table in teh mydb.myschema.emploeye. So lets check those thinsg firstand after that we can move forward with theotehr conceyts that we do have . 
+
+// CHECKING THE VALUES 
+DESCRIBE TABLE MYDB.MYSCHEMA.EMPLOYEE;
+
+// WE WILL NOW CHECK FOR THE DEPARTMENT TABLE THAT WE DO HAVE
+
+SHOW TABLES IN SCHEMA MYDB.MYSCHEMA;
+
+// so here we have seen that the departmnet table is not existing
+USE ROLE SECURITYADMIN;
+USE SECONDARY ROLE NONE;
+
+
+USE ROLE ACCOUNTADMIN;
+
+SHOW DATABASES LIKE 'MYDB';
+
+GRANT USAGE ON DATABASE MYDB 
+TO ROLE SECURITYADMIN;
+
+GRANT USAGE ON SCHEMA MYDB.MYSCHEMA
+TO ROLE SECURITYADMIN;
+
+USE ROLE SECURITYADMIN;
+
+SELECT CURRENT_ROLE();
+
+SHOW TABLES IN SCHEMA MYDB.MYSCHEMA;
+
+GRANT CREATE TABLE 
+ON SCHEMA MYDB.MYSCHEMA
+TO ROLE SECURITYADMIN;
+
+CREATE TABLE IF NOT EXISTS MYDB.MYSCHEMA.DEPARTMENT (
+  DEPARTMENT_ID INT PRIMARY KEY,
+  DEPARTMENT_NAME VARCHAR(50)
+
+);
+
+INSERT INTO MYDB.MYSCHEMA.DEPARTMENT
+(DEPARTMENT_ID, DEPARTMENT_NAME) VALUES
+(10, 'CLOUD'),
+(20, 'LEGACY'),
+(30, 'TRANSPORT'),
+(40, 'EY');
+
+SELECT * FROM DEPARTMENT;
+// NOW WE WILL ADD THE DEPARTMNET_ID COLUMN TO THE 
+SHOW GRANTS ON TABLE MYDB.MYSCHEMA.EMPLOYEE;
+
+USE ROLE ACCOUNTADMIN;
+ALTER TABLE MYDB.MYSCHEMA.EMPLOYEE
+ADD COLUMN DEPARTMENT_ID INT;
+
+SELECT * 
+FROM MYDB.MYSCHEMA.DEPARTMENT;
+
+DESCRIBE TABLE MYDB.MYSCHEMA.EMPLOYEE;
+
+SELECT * 
+FROM MYDB.MYSCHEMA.DEPARTMENT;
+
+
+DELETE FROM MYDB.MYSCHEMA.DEPARTMENT
+WHERE DEPARTMENT_ID IN (1, 2, 3, 4);
+
+SELECT * 
+FROM MYDB.MYSCHEMA.DEPARTMENT;
+
+// YES IT IS WORKING FINE ABSOLUTELY
+
+SELECT * FROM MYDB.MYSCHEMA.DEPARTMENT;
+
+SELECT * 
+FROM MYDB.MYSCHEMA.stg_employee
+LIMIT 10;
+// NOW WE WILL UPDATE THE EMPLOYEMNET_STATUS COUMN WITH THE VALUES TAHTW E DO HAVE 
+
+
+
+
+ALTER TABLE MYDB.MYSCHEMA.EMPLOYEE
+ADD COLUMN EMPLOYMENT_STATUS VARCHAR(20);
+
+
+SELECT ID, EMPLOYMENT_STATUS
+FROM MYDB.MYSCHEMA.EMPLOYEE;
+
+// NOW WEWILL UPDATE TEH TABLE 
+
+UPDATE MYDB.MYSCHEMA.EMPLOYEE
+SET EMPLOYMENT_STATUS = 'Active'
+WHERE EMPLOYMENT_STATUS IS NULL;
+
+SELECT ID, EMPLOYMENT_STATUS
+FROM MYDB.MYSCHEMA.EMPLOYEE;
+
+
+SELECT TABLE_NAME, TABLE_TYPE
+FROM MYDB.INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA = 'MYSCHEMA'
+  AND TABLE_NAME = 'STG_EMPLOYEE';
+
+
+// now from here we will strat learning the concepts of hooka nd post hook. So what will happemn in this case is 
+// whenever the model is being built successfully teh post hoook will insert a arecord into this ytable and this //is how exactly te things over inth hooka nd post hook exactly works out . 
+
+
+CREATE TABLE IF NOT EXISTS MYDB.MYSCHEMA.DBT_AUDIT_LOG (
+  MODEL_NAME VARCHAR(20),
+  RUN_AT TIMESTAMP_NTZ
+);
+
+
+SELECT *
+FROM MYDB.MYSCHEMA.DBT_AUDIT_LOG
+ORDER BY RUN_AT DESC;
+
+
+-- chceking--
+
+DESCRIBE TABLE MYDB.MYSCHEMA.EMPLOYEE;
+
+-- we will now add the column--
+
+ALTER TABLE MYDB.MYSCHEMA.EMPLOYEE
+ADD COLUMN LOADED_AT TIMESTAMP_NTZ;
+
+DESCRIBE TABLE MYDB.MYSCHEMA.EMPLOYEE;
+
+-- NOW WE WILL POPULATE THE VALUES IN THE COLUMN--
+
+UPDATE MYDB.MYSCHEMA.EMPLOYEE
+SET LOADED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
+WHERE LOADED_AT IS NULL;
+
+
+SELECT * FROM MYDB.MYSCHEMA.EMPLOYEE;
+
+--NOW WE WILL CHECK FOR THE FRESHNESS - 
+
+dbt source freshness;
+
+SELECT
+    COUNT(*) AS TOTAL_ROWS,
+    COUNT(LOADED_AT) AS ROWS_WITH_TIMESTAMP,
+    MAX(LOADED_AT) AS LATEST_LOAD_TIME
+FROM MYDB.MYSCHEMA.EMPLOYEE;
+
+
+SELECT *
+FROM MYDB.MYSCHEMA.EMPLOYEE_SNAPSHOT
+ORDER BY DBT_VALID_FROM DESC;
+
+
+DESCRIBE TABLE MYDB.MYSCHEMA.EMPLOYEE;
+
+
+SELECT * FROM EMPLOYEE
+ALTER TABLE EMPLOYEE
+ADD COLUMN DEPARTMENT_NAME VARCHAR(20);
+
+
+UPDATE EMPLOYEE
+SET DEPARTMENT_NAME = CASE
+    WHEN ID IN (1, 2) THEN 'IT'
+    WHEN ID IN (3, 4) THEN 'HR'
+END
+WHERE ID IN (1, 2, 3, 4);
+
+--here we eill be running the snapshots and chceking whether teh SCD works or not-- 
+DESCRIBE TABLE MYDB.MYSCHEMA.EMPLOYEE;
+
+SELECT
+    ID,
+    NAMEE,
+    DEPARTMENT_NAME,
+FROM MYDB.MYSCHEMA.EMPLOYEE_SNAPSHOT
+LIMIT 5;

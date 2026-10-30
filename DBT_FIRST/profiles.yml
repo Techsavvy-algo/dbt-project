@@ -1,0 +1,10 @@
+DBT_FIRST:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      role: PC_DBT_ROLE
+      warehouse: PC_DBT_WH
+      database: MYDB
+      schema: MYSCHEMA
+      threads: 8

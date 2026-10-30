@@ -1,0 +1,20 @@
+
+
+
+version: 2
+
+sources:
+  - name: employee_source
+    database: MYDB
+    schema: MYSCHEMA
+    tables:
+      - name: EMPLOYEE
+        loaded_at_field: LOADED_AT
+        config:
+          freshness:
+            warn_after:
+              count: 12
+              period: hour
+            error_after:
+              count: 24
+              period: hour
